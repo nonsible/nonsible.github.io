@@ -17,7 +17,7 @@ const config: Config = {
   baseUrl: '/', // Si usas GitHub Pages en el repo llamado `nonsible.github.io`, esto debe ser '/'
 
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  markdown: {hooks: {onBrokenMarkdownLinks: 'warn'}},
 
   i18n: {
     defaultLocale: 'es',

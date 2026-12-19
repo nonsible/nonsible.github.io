@@ -19,6 +19,11 @@ npm run typecheck
 npm run build
 ```
 
+El lockfile fija las dependencias del sitio. Las reglas `overrides` de
+`package.json` mantienen versiones transitivas corregidas mientras Docusaurus
+y sus plugins sigan seleccionando versiones afectadas. Al actualizar Docusaurus,
+revisa si se pueden quitar y vuelve a ejecutar `npm audit` y el build.
+
 ## GitHub Pages
 
 En **Settings → Pages → Build and deployment**, selecciona **GitHub Actions**
