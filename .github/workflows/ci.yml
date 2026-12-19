@@ -1,47 +1,71 @@
-name: Deploy Docusaurus to GitHub Pages
+name: Website
 
 on:
+  pull_request:
   push:
-    branches:
-      - master
-      - main
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      homepage_sha: ${{ steps.homepage.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Check homepage links
+        id: homepage
+        run: |
+          grep -Fq 'https://github.com/nonsible/nonsible/blob/main/README.md#inicio-r%C3%A1pido' build/index.html
+          grep -Fq 'https://github.com/nonsible/nonsible/blob/main/README.md#quick-start' build/index.html
+          grep -Fq 'https://github.com/nonsible/nonsible/releases/latest' build/index.html
+          sha=$(sha256sum build/index.html | cut -d ' ' -f 1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: build
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 18
-          cache: yarn
-
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
-
-      - name: Build website
-        run: yarn build
-
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload static files
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./build
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the published homepage
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_SHA: ${{ needs.build.outputs.homepage_sha }}
+        run: |
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --location --max-time 10 \
+              --output homepage.html "${PAGE_URL%/}/?revision=$GITHUB_SHA&attempt=$attempt"; then
+              actual_sha=$(sha256sum homepage.html | cut -d ' ' -f 1)
+              if [[ "$actual_sha" == "$EXPECTED_SHA" ]]; then
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo "GitHub Pages did not serve the homepage produced by this build." >&2
+          exit 1

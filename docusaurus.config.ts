@@ -8,8 +8,7 @@ const projectName = 'nonsible.github.io'; // si el repo es el de GitHub Pages de
 
 const config: Config = {
   title: 'Nonsible Docs',
-  tagline: 'Nonsbile official documentation',
-  favicon: 'img/favicon.ico',
+  tagline: 'Automatización de servidores Linux por SSH',
 
   organizationName,
   projectName,
@@ -31,19 +30,11 @@ const config: Config = {
       {
         docs: {
           sidebarPath: require.resolve('./sidebars.ts'),
+          include: ['intro.md'],
           editUrl: `https://github.com/${organizationName}/${projectName}/edit/main/`,
         },
-        blog: {
-          showReadingTime: true,
-          feedOptions: {
-            type: ['rss', 'atom'],
-            xslt: true,
-          },
-          editUrl: `https://github.com/${organizationName}/${projectName}/edit/main/`,
-          onInlineTags: 'warn',
-          onInlineAuthors: 'warn',
-          onUntruncatedBlogPosts: 'warn',
-        },
+        blog: false,
+        pages: {exclude: ['markdown-page.md']},
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
@@ -52,13 +43,8 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/docusaurus-social-card.jpg',
     navbar: {
       title: 'Nonsible',
-      logo: {
-        alt: 'Logo de Nonsible',
-        src: 'img/logo.svg',
-      },
       items: [
         {
           type: 'docSidebar',
@@ -66,9 +52,8 @@ const config: Config = {
           position: 'left',
           label: 'Documentación',
         },
-        {to: '/blog', label: 'Blog', position: 'left'},
         {
-          href: `https://github.com/${organizationName}/${projectName}`,
+          href: 'https://github.com/nonsible/nonsible',
           label: 'GitHub',
           position: 'right',
         },
@@ -90,26 +75,22 @@ const config: Config = {
           title: 'Comunidad',
           items: [
             {
-              label: 'GitHub',
-              href: `https://github.com/${organizationName}`,
+              label: 'Código fuente',
+              href: 'https://github.com/nonsible/nonsible',
             },
             {
-              label: 'Discord',
-              href: 'https://discordapp.com/invite/docusaurus',
+              label: 'Reportar un problema',
+              href: 'https://github.com/nonsible/nonsible/issues',
             },
           ],
         },
         {
-          title: 'Más',
+          title: 'Proyecto',
           items: [
             {
-              label: 'Blog',
-              to: '/blog',
+              label: 'Última versión',
+              href: 'https://github.com/nonsible/nonsible/releases/latest',
             },
-            // {
-            //   label: 'Twitter',
-            //   href: 'https://twitter.com/nonsible', // Cambia si tienes
-            // },
           ],
         },
       ],

@@ -1,41 +1,30 @@
-# Website
+# Web de Nonsible
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+Este repositorio contiene el sitio Docusaurus de [Nonsible](https://nonsible.github.io/).
+Las guías de inicio rápido se mantienen en el [repositorio principal](https://github.com/nonsible/nonsible).
 
-### Installation
+## Desarrollo local
 
-```
-$ yarn
-```
+Con Node.js 22, ejecuta:
 
-### Local Development
-
-```
-$ yarn start
+```bash
+npm ci
+npm start
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+Para validar cambios antes de abrir una PR:
 
-### Build
-
-```
-$ yarn build
-```
-
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
-
-### Deployment
-
-Using SSH:
-
-```
-$ USE_SSH=true yarn deploy
+```bash
+npm run typecheck
+npm run build
 ```
 
-Not using SSH:
+## GitHub Pages
 
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
-```
+En **Settings → Pages → Build and deployment**, selecciona **GitHub Actions**
+como fuente de publicación. Es un ajuste del repositorio que se configura una vez.
 
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+El workflow **Website** valida las pull requests. Al actualizar `main`, publica
+el directorio generado `build/` y verifica que la portada pública coincida con
+el HTML de esa compilación. También se puede ejecutar manualmente desde
+**Actions → Website → Run workflow**, seleccionando `main`.
